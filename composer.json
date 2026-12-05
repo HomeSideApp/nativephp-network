@@ -1,0 +1,30 @@
+{
+    "name": "homeside/nativephp-network",
+    "description": "Connectivity status and change events for NativePHP apps: know when the device is online, on which network, and run something when it comes back.",
+    "type": "library",
+    "license": "MIT",
+    "keywords": ["nativephp", "network", "connectivity", "offline"],
+    "authors": [{ "name": "HomeSide" }],
+    "require": {
+        "php": "^8.3",
+        "illuminate/support": "^12.0|^13.0",
+        "nativephp/mobile": "^4.9"
+    },
+    "require-dev": {
+        "laravel/pint": "^1.27",
+        "phpunit/phpunit": "^11.5|^12.0"
+    },
+    "autoload": {
+        "psr-4": { "HomeSide\\Network\\": "src/" }
+    },
+    "autoload-dev": {
+        "psr-4": { "HomeSide\\Network\\Tests\\": "tests/" }
+    },
+    "extra": {
+        "laravel": {
+            "providers": ["HomeSide\\Network\\NetworkServiceProvider"]
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
