@@ -4,53 +4,77 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
+import com.nativephp.mobile.utils.NativeActionCoordinator
+import org.json.JSONObject
 
 /**
- * Estado de conectividad para el plugin `homeside/nativephp-network`.
+ * Estado de conectividad para `homeside/nativephp-network`.
  *
- * Se usa `registerDefaultNetworkCallback`, que entrega los cambios del sistema
- * sin sondeo: la alternativa (consultar cada N segundos) gasta batería y llega
- * tarde.
+ * Se usa `registerDefaultNetworkCallback`: el sistema avisa los cambios sin
+ * sondeo. Consultar cada N segundos gastaría batería y llegaría tarde, que es
+ * justo lo que hace inútil un aviso de reconexión.
  *
- * TODO(N3): el despacho del evento al runtime PHP se copia de
- * `vendor/nativephp/mobile-camera/resources/android/CameraCoordinator.kt`
- * (`NativeActionCoordinator`), que ya resuelve el transporte y el nombre de la
- * clase del evento. No se inventa acá.
+ * El despacho del evento va por `NativeActionCoordinator`, el mismo transporte
+ * que usa `mobile-camera` (`CameraCoordinator.dispatchEvent`): el bridge ya
+ * resuelve cómo entregarle un evento a la pantalla que escucha.
  */
 object NetworkFunctions {
-    private var callback: ConnectivityManager.NetworkCallback? = null
+    private const val EVENT = "HomeSide\\Network\\Events\\NetworkStatusChanged"
 
-    /** @return Map<String, Any> con online, type y metered */
+    private var registered: ConnectivityManager.NetworkCallback? = null
+
+    /** @return Map con online, type y metered. */
     fun Status(context: Context): Map<String, Any> =
-        readStatus(context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager)
+        readStatus(manager(context))
 
-    /** Arranca la escucha; idempotente. */
+    /**
+     * Arranca la escucha. Idempotente: llamarlo dos veces no registra dos
+     * callbacks, que sería un evento por cada uno.
+     */
     fun Listen(context: Context): Map<String, Any> {
-        val manager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+        val manager = manager(context)
 
-        if (callback == null) {
-            val registered = object : ConnectivityManager.NetworkCallback() {
-                override fun onAvailable(network: Network) = emit(context, manager)
-                override fun onLost(network: Network) = emit(context, manager)
+        if (registered == null) {
+            val callback = object : ConnectivityManager.NetworkCallback() {
+                override fun onAvailable(network: Network) = emit(context)
+                override fun onLost(network: Network) = emit(context)
                 override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) =
-                    emit(context, manager)
+                    emit(context)
             }
 
-            callback = registered
-            manager.registerDefaultNetworkCallback(registered)
+            registered = callback
+            manager.registerDefaultNetworkCallback(callback)
         }
 
         return readStatus(manager)
     }
 
-    private fun emit(context: Context, manager: ConnectivityManager) {
-        // TODO(N3): despachar NetworkStatusChanged con readStatus(manager).
+    /** Deja de escuchar; lo usa la app cuando ya no le interesa el estado. */
+    fun Stop(context: Context) {
+        registered?.let { manager(context).unregisterNetworkCallback(it) }
+        registered = null
     }
 
+    private fun emit(context: Context) {
+        val status = readStatus(manager(context))
+        val payload = JSONObject(status).toString()
+
+        NativeActionCoordinator.dispatchEvent(context, EVENT, payload)
+    }
+
+    private fun manager(context: Context): ConnectivityManager =
+        context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+
+    /**
+     * `online` exige `NET_CAPABILITY_INTERNET` y `VALIDATED`: con un portal
+     * cautivo el dispositivo tiene red pero no puede hablar con nadie, y decir
+     * "online" ahí reintenta en vano.
+     */
     private fun readStatus(manager: ConnectivityManager): Map<String, Any> {
         val capabilities = manager.activeNetwork?.let { manager.getNetworkCapabilities(it) }
 
-        val online = capabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
+        val online = capabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true &&
+            capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
         val type = when {
             capabilities?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true -> "wifi"
             capabilities?.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) == true -> "mobile"
