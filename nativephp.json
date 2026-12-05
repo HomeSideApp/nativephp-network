@@ -3,13 +3,13 @@
     "bridge_functions": [
         {
             "name": "Network.Status",
-            "android": "com.nativephp.network.NetworkFunctions$Status",
+            "android": "com.nativephp.network.NetworkFunctions.Status",
             "ios": "NetworkFunctions.Status",
             "description": "Current connectivity status: online, type and metered"
         },
         {
             "name": "Network.Listen",
-            "android": "com.nativephp.network.NetworkFunctions$Listen",
+            "android": "com.nativephp.network.NetworkFunctions.Listen",
             "ios": "NetworkFunctions.Listen",
             "description": "Start emitting NetworkStatusChanged on every connectivity change"
         }
