@@ -46,6 +46,25 @@ final class Network
         ];
     }
 
+    /**
+     * Empieza a escuchar cambios y devuelve el estado actual.
+     *
+     * Idempotente en el bridge: llamarlo en cada `mount()` no registra dos
+     * callbacks, que sería un evento por cada uno.
+     *
+     * @return array{online: bool, type: string, metered: bool}
+     */
+    public static function listen(): array
+    {
+        if (self::$fake !== null || ! function_exists('nativephp_call')) {
+            return self::status();
+        }
+
+        nativephp_call('Network.Listen', '{}');
+
+        return self::status();
+    }
+
     public static function isOnline(): bool
     {
         return self::status()['online'];
