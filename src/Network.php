@@ -60,7 +60,12 @@ final class Network
             return self::status();
         }
 
-        nativephp_call('Network.Listen', '{}');
+        try {
+            nativephp_call('Network.Listen', '{}');
+        } catch (\Throwable) {
+            // Best effort: si el bridge no está (tests, plugin no instalado), la
+            // pantalla que arranca no puede romperse por eso.
+        }
 
         return self::status();
     }
