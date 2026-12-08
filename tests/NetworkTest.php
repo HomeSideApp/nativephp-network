@@ -54,12 +54,12 @@ final class NetworkTest extends TestCase
             $calls++;
         });
 
-        $this->assertSame(0, $calls, 'Sin conexión no corre todavía.');
+        $this->assertSame(0, $calls, 'While offline it does not run yet.');
 
         Network::handleStatusChange(new NetworkStatusChanged(true, 'wifi'));
         Network::handleStatusChange(new NetworkStatusChanged(true, 'wifi'));
 
-        $this->assertSame(1, $calls, 'Corre una sola vez, no en cada evento.');
+        $this->assertSame(1, $calls, 'It runs once, not on every event.');
     }
 
     public function test_a_going_offline_event_does_not_run_anything(): void

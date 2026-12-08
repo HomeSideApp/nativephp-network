@@ -1,35 +1,28 @@
 {
     "namespace": "Network",
+    "platforms": [
+        "android"
+    ],
     "bridge_functions": [
         {
             "name": "Network.Status",
-            "android": "com.nativephp.network.NetworkFunctions.Status",
-            "ios": "NetworkFunctions.Status",
+            "android": "com.homeside.network.NetworkFunctions.Status",
             "description": "Current connectivity status: online, type and metered"
         },
         {
             "name": "Network.Listen",
-            "android": "com.nativephp.network.NetworkFunctions.Listen",
-            "ios": "NetworkFunctions.Listen",
+            "android": "com.homeside.network.NetworkFunctions.Listen",
             "description": "Start emitting NetworkStatusChanged on every connectivity change"
         }
     ],
     "android": {
-        "min_version": 26,
+        "min_version": 29,
         "permissions": [
             "android.permission.ACCESS_NETWORK_STATE"
-        ],
-        "dependencies": {
-            "implementation": []
-        }
+        ]
     },
     "ios": {
-        "min_version": "18.2",
-        "info_plist": {},
-        "dependencies": {
-            "swift_packages": [],
-            "pods": []
-        }
+        "min_version": "18.2"
     },
     "events": [
         "HomeSide\\Network\\Events\\NetworkStatusChanged"

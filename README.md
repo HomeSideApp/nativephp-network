@@ -7,14 +7,15 @@ learn that the connection came back: the usual workaround is asking the user to
 leave the screen and come back. This plugin answers two questions — *is the
 device online right now* and *tell me when that changes* — and nothing else.
 
-**Android today.** iOS is declared in the manifest and the event carries the same
-shape, so wiring `NWPathMonitor` later will not change this API.
+**Android today.** The manifest declares the plugin as Android-only, and the
+event carries the same shape an iOS implementation will, so wiring
+`NWPathMonitor` later will not change this API.
 
 ## Requirements
 
 - PHP 8.3+
 - `nativephp/mobile` 4.9+
-- Android `minSdk` 26 (the package declares it)
+- Android `minSdk` 29 (the package declares it, matching NativePHP's baseline)
 
 ## Install
 
@@ -26,6 +27,15 @@ php artisan native:install --force
 `native:install` copies the Kotlin bridge and merges the manifest, which is what
 adds the `ACCESS_NETWORK_STATE` permission — the plugin reads the system's
 connectivity state, it does not open sockets of its own.
+
+## Permissions
+
+| Platform | Permission | Why |
+|---|---|---|
+| Android | `android.permission.ACCESS_NETWORK_STATE` | Reads `ConnectivityManager` state and receives change callbacks |
+| iOS | none | `NWPathMonitor` needs no declaration |
+
+No other permission is requested, and nothing here sends data anywhere.
 
 ## Status
 
@@ -72,6 +82,29 @@ If the device is already online it runs immediately; otherwise it waits for the
 next `online` event and runs exactly once. This is the piece that keeps every app
 from having to carry its own "was offline" flag.
 
+## Usage (JavaScript)
+
+For Inertia + Vue/React apps, `resources/js/index.js` exports every bridge
+function:
+
+```js
+import { Status, Listen, OnNetworkStatusChanged } from 'homeside/nativephp-network';
+
+await Listen();                       // idempotent; start the native listener
+
+const status = await Status();        // { online, type, metered }
+
+const unsubscribe = OnNetworkStatusChanged(({ online, type, metered }) => {
+    if (online) {
+        sync();
+    }
+});
+```
+
+`OnNetworkStatusChanged()` returns the function that unsubscribes. Outside a
+device build (no `window.Native`) it is a no-op, so the module imports safely
+anywhere.
+
 ## Testing
 
 ```php
@@ -104,9 +137,23 @@ see `homeside/laravel-outbox` (separate package, no server contract required).
 | | |
 |---|---|
 | Android | status + event, verified on the emulator |
-| iOS | declared in the manifest, `NWPathMonitor` pending |
+| iOS | not implemented; the manifest declares the plugin as Android-only, so an iOS build simply does not compile this plugin |
 | Tests | PHP unit (status, `whenOnline`, fake/reset) + CI on 8.3 and 8.4 |
+| Livewire v3 / v4 | `#[On(NetworkStatusChanged::class)]` and `Network::listen()` from `mount()` |
+| Inertia + Vue / React | `resources/js/index.js`: `Status()`, `Listen()`, `OnNetworkStatusChanged()` |
 | License | MIT |
+
+## AI guidelines
+
+`resources/boost/guidelines/core.blade.php` ships Laravel Boost guidelines, so
+an AI assistant working in a host app knows the methods, the event payload and
+the one permission this plugin needs. They load with `php artisan boost:install`.
+
+## Support
+
+Open an issue at
+[HomeSideApp/nativephp-network](https://github.com/HomeSideApp/nativephp-network/issues).
+Version history lives in [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 

@@ -1,4 +1,4 @@
-package com.nativephp.network
+package com.homeside.network
 
 import android.content.Context
 import android.net.ConnectivityManager
@@ -10,31 +10,31 @@ import com.nativephp.mobile.utils.NativeActionCoordinator
 import org.json.JSONObject
 
 /**
- * Estado de conectividad para `homeside/nativephp-network`.
+ * Connectivity state for `homeside/nativephp-network`.
  *
- * La forma de las clases la fija el toolkit: cada función del manifiesto es una
- * `BridgeFunction` con `execute(parameters)`, y recibe la `FragmentActivity`
- * porque el despacho de eventos la necesita (el mismo motivo por el que cámara
- * vive en un fragment).
+ * The shape of these classes is fixed by the toolkit: every function in the
+ * manifest is a `BridgeFunction` with `execute(parameters)`, and it receives
+ * the `FragmentActivity` because dispatching events needs it (the same reason
+ * the camera plugin lives in a fragment).
  *
- * Se usa `registerDefaultNetworkCallback`: el sistema avisa los cambios sin
- * sondeo. Consultar cada N segundos gastaría batería y llegaría tarde, que es
- * justo lo que hace inútil un aviso de reconexión.
+ * `registerDefaultNetworkCallback` is used: the system reports changes without
+ * polling. Querying every N seconds would drain the battery and arrive late,
+ * which is exactly what makes a reconnection notice useless.
  */
 object NetworkFunctions {
     private const val EVENT = "HomeSide\\Network\\Events\\NetworkStatusChanged"
 
     private var registered: ConnectivityManager.NetworkCallback? = null
 
-    /** `Network.Status` → estado actual, sin escuchar. */
+    /** `Network.Status` → current state, without listening. */
     class Status(private val activity: FragmentActivity) : BridgeFunction {
         override fun execute(parameters: Map<String, Any>): Map<String, Any> =
             readStatus(manager(activity))
     }
 
     /**
-     * `Network.Listen` → arranca la escucha. Idempotente: llamarlo dos veces no
-     * registra dos callbacks, que sería un evento por cada uno.
+     * `Network.Listen` → starts listening. Idempotent: calling it twice does
+     * not register two callbacks, which would mean one event per callback.
      */
     class Listen(private val activity: FragmentActivity) : BridgeFunction {
         override fun execute(parameters: Map<String, Any>): Map<String, Any> {
@@ -66,9 +66,9 @@ object NetworkFunctions {
         context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
 
     /**
-     * `online` exige `VALIDATED` además de `INTERNET`: con un portal cautivo el
-     * dispositivo tiene red pero no alcanza nada, y decir "online" ahí haría
-     * fallar los reintentos sin explicación.
+     * `online` requires `VALIDATED` on top of `INTERNET`: behind a captive
+     * portal the device has a network but cannot reach anything, and reporting
+     * "online" there would make retries fail without explanation.
      */
     private fun readStatus(manager: ConnectivityManager): Map<String, Any> {
         val capabilities = manager.activeNetwork?.let { manager.getNetworkCapabilities(it) }

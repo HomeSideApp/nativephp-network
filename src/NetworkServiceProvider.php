@@ -12,8 +12,8 @@ final class NetworkServiceProvider extends ServiceProvider
 {
     public function boot(): void
     {
-        // El bridge entrega el evento por clase; acá se vacían los callbacks de
-        // `whenOnline()` acumulados mientras no había conexión.
+        // The bridge delivers the event by class; this is where the callbacks
+        // `whenOnline()` accumulated while there was no connection are drained.
         Event::listen(
             NetworkStatusChanged::class,
             static fn (NetworkStatusChanged $event) => Network::handleStatusChange($event),

@@ -5,13 +5,17 @@
     "license": "MIT",
     "keywords": [
         "nativephp",
+        "nativephp-mobile",
+        "android",
         "network",
         "connectivity",
         "offline"
     ],
+    "homepage": "https://github.com/HomeSideApp/nativephp-network",
     "authors": [
         {
-            "name": "HomeSide"
+            "name": "HomeSide",
+            "homepage": "https://github.com/HomeSideApp"
         }
     ],
     "require": {
@@ -38,7 +42,19 @@
             "providers": [
                 "HomeSide\\Network\\NetworkServiceProvider"
             ]
+        },
+        "nativephp": {
+            "manifest": "nativephp.json"
         }
+    },
+    "support": {
+        "issues": "https://github.com/HomeSideApp/nativephp-network/issues",
+        "source": "https://github.com/HomeSideApp/nativephp-network"
+    },
+    "scripts": {
+        "test": "phpunit",
+        "lint": "pint",
+        "test:lint": "pint --test"
     },
     "minimum-stability": "stable",
     "prefer-stable": true
