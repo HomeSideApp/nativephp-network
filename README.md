@@ -157,9 +157,11 @@ Version history lives in [CHANGELOG.md](CHANGELOG.md).
 
 ## Versioning
 
-This package follows [Semantic Versioning](https://semver.org). The git tag is
-the source of truth: `composer.json` carries no `version` field, and Composer
-derives `vX.Y.Z` from the tag on `master`.
+This package follows [Semantic Versioning 2.0.0](https://semver.org). A version
+is `MAJOR.MINOR.PATCH` — `1.0.0`, never `v1.0.0`: the `v` belongs to the git tag
+name (`v1.0.0`), a version-control convention, not to the version. The tag is the
+source of truth: `composer.json` carries no `version` field, and Composer derives
+`1.0.0` from it.
 
 | Change | Bump |
 |---|---|
@@ -167,8 +169,8 @@ derives `vX.Y.Z` from the tag on `master`.
 | A new method, bridge function, event or optional option | **minor** |
 | A bug fix or internal change with no API difference | **patch** |
 
-The first stable tag is `v1.0.0`; there is no `0.y.z` line. Pre-releases use
-`vX.Y.Z-rc.N`.
+The first stable version is `1.0.0`, tagged `v1.0.0`; there is no `0.y.z` line.
+Pre-releases are versions like `1.0.0-rc.1`, tagged `v1.0.0-rc.1`.
 
 ## License
 
